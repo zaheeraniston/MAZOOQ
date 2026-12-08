@@ -1,0 +1,21 @@
+{
+  "name": "MAZOOQ Partner — Salesman App",
+  "short_name": "MAZOOQ Partner",
+  "description": "Earn on the go with MAZOOQ Tea referrals, commissions, and instant wallet tracking.",
+  "start_url": "/mazooq/partner/index.php",
+  "display": "standalone",
+  "background_color": "#103C27",
+  "theme_color": "#103C27",
+  "icons": [
+    {
+      "src": "/mazooq/assets/images/brand/logo-mark-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/mazooq/assets/images/brand/logo-mark-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

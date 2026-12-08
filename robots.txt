@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /mazooq/admin/
+Disallow: /mazooq/api/
+Sitemap: http://localhost/mazooq/sitemap.php

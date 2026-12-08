@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071F13"/>
+      <stop offset="55%" stop-color="#0E3A24"/>
+      <stop offset="100%" stop-color="#195938"/>
+    </linearGradient>
+    <linearGradient id="hill1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E6B42" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#0B2E1C" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="hill2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#277D4E" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#082416" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="420" fill="url(#sky)"/>
+  <circle cx="980" cy="88" r="140" fill="#F5B82E" opacity="0.08"/>
+  <!-- Assam Rolling Tea Terraces -->
+  <path d="M0 240 Q260 155 560 220 T1200 185 L1200 420 L0 420 Z" fill="url(#hill1)"/>
+  <path d="M0 285 Q340 210 680 275 T1200 245 L1200 420 L0 420 Z" fill="url(#hill2)"/>
+  <path d="M0 335 Q280 285 620 330 T1200 305 L1200 420 L0 420 Z" fill="#092718" opacity="0.85"/>
+  <!-- Subtle Tea Terrace Contour Lines -->
+  <path d="M0 265 Q280 185 580 248 T1200 212" stroke="#F5B82E" stroke-opacity="0.14" stroke-width="1.5" fill="none"/>
+  <path d="M0 308 Q340 238 690 298 T1200 268" stroke="#F5B82E" stroke-opacity="0.12" stroke-width="1.5" fill="none"/>
+  <path d="M0 355 Q290 310 630 352 T1200 328" stroke="#F5B82E" stroke-opacity="0.1" stroke-width="1.5" fill="none"/>
+</svg>

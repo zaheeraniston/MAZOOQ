@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 180">
+  <defs>
+    <radialGradient id="tea" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#78350F"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="110" cy="148" rx="74" ry="14" fill="#092718" opacity="0.22"/>
+  <ellipse cx="110" cy="142" rx="68" ry="12" fill="#FBF8F1" stroke="#E5DEC9" stroke-width="2"/>
+  <path d="M58 68 h104 v46 c0 22-22 32-52 32 s-52-10-52-32 z" fill="#FFFFFF" stroke="#E5DEC9" stroke-width="2"/>
+  <path d="M162 78 h14 a16 16 0 0 1 0 32 h-14" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+  <ellipse cx="110" cy="68" rx="52" ry="11" fill="#F4EDE0" stroke="#E5DEC9" stroke-width="1.5"/>
+  <ellipse cx="110" cy="69" rx="45" ry="8.5" fill="url(#tea)"/>
+  <path d="M90 48 Q84 34 94 20" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <path d="M110 44 Q104 28 114 12" stroke="#F5B82E" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <path d="M130 48 Q124 34 134 20" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="3" stroke-linecap="round" fill="none"/>
+</svg>
