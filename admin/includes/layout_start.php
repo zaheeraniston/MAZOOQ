@@ -18,6 +18,7 @@ $unreadNotifs = (int)db()->query("SELECT COUNT(*) FROM notifications WHERE is_re
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="apple-touch-icon" href="<?= BASE_URL ?>/assets/images/brand/logo-mark-192.png">
+  <link rel="manifest" href="<?= BASE_URL ?>/admin/manifest.json">
   <title><?= e($adminTitle ?? 'MAZOOQ Business — Admin Panel') ?></title>
   <link rel="icon" type="image/png" href="<?= BASE_URL ?>/assets/images/brand/logo-mark-192.png">
   <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css?v=7">
@@ -112,6 +113,7 @@ $unreadNotifs = (int)db()->query("SELECT COUNT(*) FROM notifications WHERE is_re
       </form>
 
       <div style="display:flex; align-items:center; gap:10px; font-size:13px;">
+        <button type="button" id="adminPwaInstallBtn" onclick="triggerAdminPwaInstall()" class="btn btn-gold btn-sm" style="padding:6px 12px; font-size:12px;">Install App</button>
         <a href="<?= BASE_URL ?>/admin/notifications.php" class="btn btn-outline btn-sm" style="position:relative;">
           <?= mz_icon('bell', 15) ?>
           <span class="cart-badge notif-pulse" id="adminNotifCount" style="width:17px; height:17px; font-size:10px; <?= $unreadNotifs > 0 ? '' : 'display:none;' ?>"><?= $unreadNotifs ?></span>

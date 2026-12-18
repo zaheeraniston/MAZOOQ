@@ -4,10 +4,83 @@
 
 <div class="toast-msg no-print" id="adminToastMsg"></div>
 
+<!-- Admin PWA Download & Install Modal -->
+<div class="modal-overlay no-print" id="adminPwaInstallModal">
+  <div class="modal-box" style="max-width:400px;">
+    <div style="background:#0B2A1B; color:#fff; padding:18px 22px; display:flex; justify-content:space-between; align-items:center;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <img src="<?= BASE_URL ?>/assets/images/brand/logo-mark-192.png" width="36" height="36" style="border-radius:9px;">
+        <div>
+          <strong style="font-size:16px; display:block;">Install MAZOOQ Admin</strong>
+          <span style="font-size:11.5px; color:#D5E2DA;">Business Control App</span>
+        </div>
+      </div>
+      <button type="button" onclick="document.getElementById('adminPwaInstallModal').classList.remove('open')" style="background:none; border:none; color:#fff; font-size:22px; cursor:pointer;">&times;</button>
+    </div>
+    <div style="padding:20px 22px; font-size:13.5px; color:var(--mz-text); line-height:1.6;">
+      <div id="admDownloadProgWrap" style="display:none; padding:6px 0 4px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span id="admDownloadStatus" style="font-size:13px; font-weight:600; color:var(--mz-green);">Downloading app...</span>
+          <strong id="admDownloadPct" style="font-size:14px; color:var(--mz-green);">0%</strong>
+        </div>
+        <div style="width:100%; height:10px; background:#E5E7EB; border-radius:999px; overflow:hidden;">
+          <div id="admDownloadBar" style="width:0%; height:100%; background:linear-gradient(90deg, #103C27, #D9A92E); border-radius:999px; transition:width 0.18s ease;"></div>
+        </div>
+        <div style="font-size:11.5px; color:var(--mz-muted); margin-top:8px;">Preparing MAZOOQ Admin App package...</div>
+      </div>
+      <div id="admFallbackWrap">
+        <div id="admIosSteps" style="display:none;">
+          <strong>For iPhone / iPad (Safari):</strong>
+          <ol style="padding-left:18px; margin:8px 0 0;">
+            <li>Tap the <strong>Share</strong> icon at the bottom of Safari.</li>
+            <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+            <li>Tap <strong>Add</strong> in the top-right corner.</li>
+          </ol>
+        </div>
+        <div id="admAndroidSteps">
+          <strong>For Android / Chrome / Desktop:</strong>
+          <ol style="padding-left:18px; margin:8px 0 0;">
+            <li>Tap the browser menu (<strong>⋮</strong>) or address-bar install icon.</li>
+            <li>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+            <li>Confirm <strong>Install</strong> to launch like a native app.</li>
+          </ol>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm btn-block" style="margin-top:16px;" onclick="document.getElementById('adminPwaInstallModal').classList.remove('open')">Got It</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="<?= BASE_URL ?>/assets/js/pwa_install.js?v=1"></script>
 <script>
 window.MAZOOQ_BASE = <?= json_encode(BASE_URL) ?>;
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register(window.MAZOOQ_BASE + '/sw.js').catch(() => {});
+  navigator.serviceWorker.register(window.MAZOOQ_BASE + '/admin/sw.js').catch(() => {});
+}
+if (window.mzIsStandalonePwa && window.mzIsStandalonePwa()) {
+  document.getElementById('adminPwaInstallBtn')?.style.setProperty('display', 'none');
+}
+function triggerAdminPwaInstall() {
+  window.mzStartPwaInstall({
+    appName: 'MAZOOQ Admin App',
+    modalId: 'adminPwaInstallModal',
+    progressWrapId: 'admDownloadProgWrap',
+    progressBarId: 'admDownloadBar',
+    progressPctId: 'admDownloadPct',
+    progressStatusId: 'admDownloadStatus',
+    fallbackWrapId: 'admFallbackWrap',
+    iosStepsId: 'admIosSteps',
+    androidStepsId: 'admAndroidSteps',
+    installBtnId: 'adminPwaInstallBtn',
+    cacheName: 'mazooq-admin-v1',
+    assets: [
+      window.MAZOOQ_BASE + '/admin/index.php',
+      window.MAZOOQ_BASE + '/assets/css/style.css?v=7',
+      window.MAZOOQ_BASE + '/assets/images/brand/logo-mark-192.png',
+      window.MAZOOQ_BASE + '/assets/images/brand/logo-mark-512.png'
+    ],
+    onInstalled: () => showAdminToast('MAZOOQ Admin App installed!')
+  });
 }
 
 function showAdminToast(msg) {

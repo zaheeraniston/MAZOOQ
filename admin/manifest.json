@@ -1,0 +1,24 @@
+{
+  "name": "MAZOOQ Business — Admin App",
+  "short_name": "MAZOOQ Admin",
+  "description": "Manage MAZOOQ Tea orders, India Post dispatches, partners, and analytics on the go.",
+  "start_url": "./index.php",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0B2A1B",
+  "theme_color": "#103C27",
+  "icons": [
+    {
+      "src": "../assets/images/brand/logo-mark-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/images/brand/logo-mark-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

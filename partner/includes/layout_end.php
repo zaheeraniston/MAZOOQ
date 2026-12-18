@@ -34,55 +34,69 @@
       <button type="button" onclick="document.getElementById('pwaInstallModal').classList.remove('open')" style="background:none; border:none; color:#fff; font-size:22px; cursor:pointer;">&times;</button>
     </div>
     <div style="padding:20px 22px; font-size:13.5px; color:var(--mz-text); line-height:1.6;">
-      <div id="pwaIosSteps" style="display:none;">
-        <strong>For iPhone / iPad (Safari):</strong>
-        <ol style="padding-left:18px; margin:8px 0 0;">
-          <li>Tap the <strong>Share</strong> icon at the bottom of Safari.</li>
-          <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
-          <li>Tap <strong>Add</strong> in the top-right corner.</li>
-        </ol>
+      <div id="pwaDownloadProgWrap" style="display:none; padding:6px 0 4px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span id="pwaDownloadStatus" style="font-size:13px; font-weight:600; color:var(--mz-green);">Downloading app...</span>
+          <strong id="pwaDownloadPct" style="font-size:14px; color:var(--mz-green);">0%</strong>
+        </div>
+        <div style="width:100%; height:10px; background:#E5E7EB; border-radius:999px; overflow:hidden;">
+          <div id="pwaDownloadBar" style="width:0%; height:100%; background:linear-gradient(90deg, #103C27, #D9A92E); border-radius:999px; transition:width 0.18s ease;"></div>
+        </div>
+        <div style="font-size:11.5px; color:var(--mz-muted); margin-top:8px;">Preparing offline-ready Partner App package...</div>
       </div>
-      <div id="pwaAndroidSteps">
-        <strong>For Android / Chrome:</strong>
-        <ol style="padding-left:18px; margin:8px 0 0;">
-          <li>Tap the browser menu (<strong>⋮</strong>) in the top-right corner.</li>
-          <li>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
-          <li>Confirm <strong>Install</strong> to launch like a native app.</li>
-        </ol>
+      <div id="pwaFallbackWrap">
+        <div id="pwaIosSteps" style="display:none;">
+          <strong>For iPhone / iPad (Safari):</strong>
+          <ol style="padding-left:18px; margin:8px 0 0;">
+            <li>Tap the <strong>Share</strong> icon at the bottom of Safari.</li>
+            <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+            <li>Tap <strong>Add</strong> in the top-right corner.</li>
+          </ol>
+        </div>
+        <div id="pwaAndroidSteps">
+          <strong>For Android / Chrome:</strong>
+          <ol style="padding-left:18px; margin:8px 0 0;">
+            <li>Tap the browser menu (<strong>⋮</strong>) in the top-right corner.</li>
+            <li>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+            <li>Confirm <strong>Install</strong> to launch like a native app.</li>
+          </ol>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm btn-block" style="margin-top:16px;" onclick="document.getElementById('pwaInstallModal').classList.remove('open')">Got It</button>
       </div>
-      <button type="button" class="btn btn-primary btn-sm btn-block" style="margin-top:16px;" onclick="document.getElementById('pwaInstallModal').classList.remove('open')">Got It</button>
     </div>
   </div>
 </div>
 
+<script src="<?= BASE_URL ?>/assets/js/pwa_install.js?v=1"></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('<?= BASE_URL ?>/partner/sw.js').catch(()=>{});
 }
 
-let deferredPwaPrompt = null;
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredPwaPrompt = e;
-});
-if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+if (window.mzIsStandalonePwa && window.mzIsStandalonePwa()) {
   document.getElementById('pwaInstallBtn')?.style.setProperty('display', 'none');
 }
-async function triggerPwaInstall() {
-  if (deferredPwaPrompt) {
-    deferredPwaPrompt.prompt();
-    const res = await deferredPwaPrompt.userChoice;
-    deferredPwaPrompt = null;
-    if (res && res.outcome === 'accepted') {
-      showToast('MAZOOQ Partner App installed!');
-      document.getElementById('pwaInstallBtn')?.style.setProperty('display', 'none');
-    }
-    return;
-  }
-  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  document.getElementById('pwaIosSteps').style.display = isIos ? 'block' : 'none';
-  document.getElementById('pwaAndroidSteps').style.display = isIos ? 'none' : 'block';
-  document.getElementById('pwaInstallModal').classList.add('open');
+function triggerPwaInstall() {
+  window.mzStartPwaInstall({
+    appName: 'MAZOOQ Partner App',
+    modalId: 'pwaInstallModal',
+    progressWrapId: 'pwaDownloadProgWrap',
+    progressBarId: 'pwaDownloadBar',
+    progressPctId: 'pwaDownloadPct',
+    progressStatusId: 'pwaDownloadStatus',
+    fallbackWrapId: 'pwaFallbackWrap',
+    iosStepsId: 'pwaIosSteps',
+    androidStepsId: 'pwaAndroidSteps',
+    installBtnId: 'pwaInstallBtn',
+    cacheName: 'mazooq-partner-v3',
+    assets: [
+      '<?= BASE_URL ?>/partner/offline.html',
+      '<?= BASE_URL ?>/assets/css/style.css?v=7',
+      '<?= BASE_URL ?>/assets/images/brand/logo-mark-192.png',
+      '<?= BASE_URL ?>/assets/images/brand/logo-mark-512.png'
+    ],
+    onInstalled: () => showToast('MAZOOQ Partner App installed!')
+  });
 }
 if ('Notification' in window && Notification.permission === 'default' && !sessionStorage.getItem('mz_pwa_notif')) {
   const bar = document.createElement('div');
