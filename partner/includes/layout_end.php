@@ -44,6 +44,11 @@
         </div>
         <div style="font-size:11.5px; color:var(--mz-muted); margin-top:8px;">Preparing offline-ready Partner App package...</div>
       </div>
+      <div id="pwaNativeBtnWrap" style="display:none; text-align:center; padding:6px 0;">
+        <div style="font-size:14px; font-weight:700; color:var(--mz-green); margin-bottom:4px;">Download Complete (100%)</div>
+        <div style="font-size:12.5px; color:var(--mz-muted); margin-bottom:14px;">Tap below to install MAZOOQ Partner App on your device.</div>
+        <button type="button" class="btn btn-primary btn-sm btn-block" onclick="window.mzConfirmNativeInstall()">Install App Now</button>
+      </div>
       <div id="pwaFallbackWrap">
         <div id="pwaIosSteps" style="display:none;">
           <strong>For iPhone / iPad (Safari):</strong>
@@ -67,7 +72,7 @@
   </div>
 </div>
 
-<script src="<?= BASE_URL ?>/assets/js/pwa_install.js?v=1"></script>
+<script src="<?= BASE_URL ?>/assets/js/pwa_install.js?v=2"></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('<?= BASE_URL ?>/partner/sw.js').catch(()=>{});
@@ -84,6 +89,7 @@ function triggerPwaInstall() {
     progressBarId: 'pwaDownloadBar',
     progressPctId: 'pwaDownloadPct',
     progressStatusId: 'pwaDownloadStatus',
+    nativeBtnWrapId: 'pwaNativeBtnWrap',
     fallbackWrapId: 'pwaFallbackWrap',
     iosStepsId: 'pwaIosSteps',
     androidStepsId: 'pwaAndroidSteps',

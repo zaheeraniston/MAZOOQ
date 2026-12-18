@@ -22,7 +22,7 @@ $curPwaPage = basename($_SERVER['PHP_SELF']);
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="apple-touch-icon" href="<?= BASE_URL ?>/assets/images/brand/logo-mark-192.png">
-  <link rel="manifest" href="<?= BASE_URL ?>/partner/manifest.json">
+  <link rel="manifest" href="<?= BASE_URL ?>/partner/manifest.json?v=3">
   <link rel="icon" type="image/png" href="<?= BASE_URL ?>/assets/images/brand/logo-mark-192.png">
   <title><?= e($pwaTitle ?? 'MAZOOQ Partner App') ?></title>
   <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css?v=7">
