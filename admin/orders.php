@@ -2,6 +2,7 @@
 $adminTitle = 'Orders & Shipments — MAZOOQ Business';
 $adminHeading = 'Orders & Shipments';
 require_once __DIR__ . '/includes/layout_start.php';
+require_once __DIR__ . '/../includes/indiapost.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
@@ -32,6 +33,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         redirect(BASE_URL . '/admin/orders.php?view=' . $oid);
     }
+    if (isset($_POST['book_indiapost'])) {
+        $oid = (int)$_POST['order_id'];
+        $ord = db()->query("SELECT * FROM orders WHERE id = $oid")->fetch();
+        if ($ord) {
+            $ipClient = new IndiaPostClient();
+            $res = $ipClient->bookOrder($ord, [
+                'article_type' => $_POST['ip_article_type'] ?? '',
+                'barcode_no' => $_POST['ip_barcode_no'] ?? '',
+                'pickup_or_dropoff' => $_POST['ip_mode'] ?? '',
+            ]);
+            if ($res['ok']) {
+                log_audit('admin', (int)$_SESSION['admin_id'], $_SESSION['admin_name'] ?? 'Admin', 'indiapost_book', "Booked Order #{$ord['order_number']} -> AWB {$res['barcode_no']}");
+                set_flash('success', "Booked with India Post! AWB: {$res['barcode_no']}");
+            } else {
+                set_flash('error', 'India Post Booking Failed: ' . ($res['error'] ?? 'Unknown error'));
+            }
+        }
+        redirect(BASE_URL . '/admin/orders.php?view=' . $oid);
+    }
+    if (isset($_POST['sync_indiapost_order'])) {
+        $oid = (int)$_POST['order_id'];
+        $awb = trim((string)($_POST['ip_barcode_no'] ?? ''));
+        if ($awb !== '') {
+            $ipClient = new IndiaPostClient();
+            $res = $ipClient->trackBulk([$awb]);
+            if ($res['ok']) {
+                set_flash('success', "India Post tracking synced for AWB $awb.");
+            } else {
+                set_flash('error', 'Tracking sync failed: ' . ($res['error'] ?? 'Unknown error'));
+            }
+        }
+        redirect(BASE_URL . '/admin/orders.php?view=' . $oid);
+    }
     if (isset($_POST['update_order'])) {
         $oid = (int)$_POST['order_id'];
         $newStatus = trim((string)$_POST['order_status']);
@@ -49,6 +83,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             log_audit('admin', (int)$_SESSION['admin_id'], $_SESSION['admin_name'] ?? 'Admin', 'order_update', "Order ID $oid -> $newStatus");
             set_flash('success', 'Order updated, customer notified, and stock/commissions synchronized.');
+        }
+        redirect(BASE_URL . '/admin/orders.php?view=' . $oid);
+    }
+    if (isset($_POST['book_indiapost'])) {
+        $oid = (int)$_POST['order_id'];
+        $ord = db()->query("SELECT * FROM orders WHERE id = $oid")->fetch();
+        if ($ord) {
+            $ipClient = new IndiaPostClient();
+            $res = $ipClient->bookOrder($ord, [
+                'article_type' => $_POST['ip_article_type'] ?? '',
+                'barcode_no' => $_POST['ip_barcode_no'] ?? '',
+                'pickup_or_dropoff' => $_POST['ip_mode'] ?? '',
+            ]);
+            if ($res['ok']) {
+                log_audit('admin', (int)$_SESSION['admin_id'], $_SESSION['admin_name'] ?? 'Admin', 'indiapost_book', "Booked Order #{$ord['order_number']} -> AWB {$res['barcode_no']}");
+                set_flash('success', "Booked with India Post! AWB: {$res['barcode_no']}");
+            } else {
+                set_flash('error', 'India Post Booking Failed: ' . ($res['error'] ?? 'Unknown error'));
+            }
+        }
+        redirect(BASE_URL . '/admin/orders.php?view=' . $oid);
+    }
+    if (isset($_POST['sync_indiapost_order'])) {
+        $oid = (int)$_POST['order_id'];
+        $awb = trim((string)($_POST['ip_barcode_no'] ?? ''));
+        if ($awb !== '') {
+            $ipClient = new IndiaPostClient();
+            $res = $ipClient->trackBulk([$awb]);
+            if ($res['ok']) {
+                set_flash('success', "India Post tracking synced for AWB $awb.");
+            } else {
+                set_flash('error', 'Tracking sync failed: ' . ($res['error'] ?? 'Unknown error'));
+            }
         }
         redirect(BASE_URL . '/admin/orders.php?view=' . $oid);
     }
@@ -230,6 +297,58 @@ if (!empty($_GET['view'])) {
         <div class="form-group"><label class="form-label">Internal Notes</label><input type="text" name="internal_notes" class="form-control" value="<?= e($viewOrder['internal_notes']) ?>" placeholder="Internal packing/dispatch note"></div>
         <button type="submit" class="btn btn-primary btn-block btn-sm">Update Status & Sync</button>
       </form>
+
+      <?php
+      $ipShipStmt = db()->prepare("SELECT * FROM indiapost_shipments WHERE order_id = ? ORDER BY id DESC LIMIT 1");
+      $ipShipStmt->execute([(int)$viewOrder['id']]);
+      $ipShip = $ipShipStmt->fetch();
+      ?>
+      <div style="margin-top:16px; border-top:1px solid var(--mz-border); padding-top:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong style="font-size:13px; color:var(--mz-green);">India Post Dispatch</strong>
+          <a href="<?= BASE_URL ?>/admin/indiapost.php" style="font-size:11.5px; color:var(--mz-muted);">API Console →</a>
+        </div>
+        <?php if ($ipShip): ?>
+          <div style="background:var(--mz-cream); border:1px solid var(--mz-border); border-radius:10px; padding:10px 12px; font-size:12.5px; margin-bottom:8px;">
+            <div>AWB: <code><strong><?= e($ipShip['barcode_no']) ?></strong></code> (<?= e($ipShip['article_type']) ?>)</div>
+            <?php if ($ipShip['calculated_tariff'] !== null): ?><div>Tariff: <strong><?= inr((float)$ipShip['calculated_tariff']) ?></strong></div><?php endif; ?>
+            <?php if (!empty($ipShip['last_event_desc'])): ?><div style="color:var(--mz-muted); margin-top:3px;">Latest: <?= e($ipShip['last_event_desc']) ?><?= $ipShip['last_event_office'] ? ' (' . e($ipShip['last_event_office']) . ')' : '' ?></div><?php endif; ?>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <a href="<?= BASE_URL ?>/api/indiapost_label.php?order_id=<?= (int)$viewOrder['id'] ?>&size=A6" target="_blank" class="btn btn-outline btn-sm">A6 Label PDF</a>
+            <a href="<?= BASE_URL ?>/api/indiapost_label.php?order_id=<?= (int)$viewOrder['id'] ?>&size=A7" target="_blank" class="btn btn-outline btn-sm">A7 Label</a>
+            <form method="post" style="margin:0;">
+              <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
+              <input type="hidden" name="sync_indiapost_order" value="1">
+              <input type="hidden" name="order_id" value="<?= (int)$viewOrder['id'] ?>">
+              <input type="hidden" name="ip_barcode_no" value="<?= e($ipShip['barcode_no']) ?>">
+              <button type="submit" class="btn btn-gold btn-sm">Sync Tracking</button>
+            </form>
+          </div>
+        <?php else: ?>
+          <form method="post" style="display:grid; gap:8px;">
+            <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
+            <input type="hidden" name="book_indiapost" value="1">
+            <input type="hidden" name="order_id" value="<?= (int)$viewOrder['id'] ?>">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+              <select name="ip_article_type" class="form-control" style="padding:6px 8px; font-size:12px;">
+                <option value="SP_INLAND_PARCEL">Speed Post Parcel</option>
+                <option value="SP_INLAND_DOC">Speed Post Doc (≤500g)</option>
+                <option value="BUSINESS_PARCEL">Business Parcel</option>
+                <option value="24_SPP_PARSPL">24h SPP Parspl</option>
+                <option value="24_SPEEDPOST_DOC">24h SP Doc</option>
+                <option value="48_SPEEDPOST_DOC">48h SP Doc</option>
+              </select>
+              <select name="ip_mode" class="form-control" style="padding:6px 8px; font-size:12px;">
+                <option value="DROPOFF">Dropoff at PO</option>
+                <option value="PICKUP">Doorstep Pickup</option>
+              </select>
+            </div>
+            <input type="text" name="ip_barcode_no" class="form-control" style="padding:6px 8px; font-size:12px;" placeholder="Custom AWB (leave blank to auto-generate)">
+            <button type="submit" class="btn btn-outline btn-sm" style="border-color:var(--mz-green); color:var(--mz-green);">Book with India Post API</button>
+          </form>
+        <?php endif; ?>
+      </div>
 
       <?php if (!empty($viewHistory)): ?>
         <div style="margin-top:16px; border-top:1px solid var(--mz-border); padding-top:12px;">

@@ -113,6 +113,40 @@ $statusRank = ['pending' => 1, 'processing' => 2, 'ready_to_ship' => 2, 'shipped
           Shipping: <strong><?= (float)$order['shipping_charge'] > 0 ? inr((float)$order['shipping_charge']) : 'FREE' ?></strong> &nbsp;|&nbsp;
           Grand Total: <strong style="font-size:18px; color:var(--mz-green);"><?= inr((float)$order['total_amount']) ?></strong>
         </div>
+
+        <?php
+        $ipTrackEvents = [];
+        try {
+            $ipStmt = db()->prepare("SELECT barcode_no, article_type, last_event_desc, last_event_office, del_status, tracking_history_json FROM indiapost_shipments WHERE order_id = ? ORDER BY id DESC LIMIT 1");
+            $ipStmt->execute([(int)$order['id']]);
+            $ipRow = $ipStmt->fetch();
+            if ($ipRow && !empty($ipRow['tracking_history_json'])) {
+                $decodedHist = json_decode((string)$ipRow['tracking_history_json'], true);
+                if (!empty($decodedHist['tracking_details']) && is_array($decodedHist['tracking_details'])) {
+                    $ipTrackEvents = $decodedHist['tracking_details'];
+                }
+            }
+        } catch (Throwable $e) {
+            $ipTrackEvents = [];
+        }
+        if (!empty($ipTrackEvents)):
+        ?>
+          <div style="margin-top:20px; border-top:1px solid var(--mz-border); padding-top:16px;">
+            <strong style="font-size:14px; color:var(--mz-green);">India Post Live Transit Updates (<?= e($ipRow['barcode_no']) ?>)</strong>
+            <div style="margin-top:10px; display:grid; gap:8px;">
+              <?php foreach ($ipTrackEvents as $ev): ?>
+                <div style="background:var(--mz-cream); border:1px solid var(--mz-border); border-radius:10px; padding:8px 12px; font-size:12.5px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                  <div>
+                    <strong><?= e((string)($ev['event'] ?? '')) ?></strong>
+                    <?php if (!empty($ev['office'])): ?> — <?= e((string)$ev['office']) ?><?php endif; ?>
+                    <?php if (!empty($ev['remarks'])): ?> <span style="color:var(--mz-muted);">(<?= e((string)$ev['remarks']) ?>)</span><?php endif; ?>
+                  </div>
+                  <span style="color:var(--mz-muted);"><?= !empty($ev['date']) ? date('d M Y, h:i A', strtotime((string)$ev['date'])) : '' ?></span>
+                </div>
+              <?php endforeach; ?>
+            </div>
+          </div>
+        <?php endif; ?>
       </div>
     <?php endif; ?>
   </div>

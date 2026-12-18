@@ -82,6 +82,7 @@ $unreadNotifs = (int)db()->query("SELECT COUNT(*) FROM notifications WHERE is_re
       <a href="<?= BASE_URL ?>/admin/payouts.php" class="<?= $curAdminPage === 'payouts.php' ? 'active' : '' ?>"><span class="nav-lbl"><?= mz_icon('wallet', 15) ?> <span class="nav-text">Commissions & Payouts</span></span><?php if($pendingPayouts): ?><span class="nav-pill"><?= $pendingPayouts ?></span><?php endif; ?></a>
       <a href="<?= BASE_URL ?>/admin/coupons.php" class="<?= $curAdminPage === 'coupons.php' ? 'active' : '' ?>"><span class="nav-lbl"><?= mz_icon('percent', 15) ?> <span class="nav-text">Coupons & Offers</span></span></a>
       <a href="<?= BASE_URL ?>/admin/shipping.php" class="<?= $curAdminPage === 'shipping.php' ? 'active' : '' ?>"><span class="nav-lbl"><?= mz_icon('truck', 15) ?> <span class="nav-text">Shipping & Delivery</span></span></a>
+      <a href="<?= BASE_URL ?>/admin/indiapost.php" class="<?= $curAdminPage === 'indiapost.php' ? 'active' : '' ?>"><span class="nav-lbl"><?= mz_icon('package', 15) ?> <span class="nav-text">India Post API</span></span></a>
       <a href="<?= BASE_URL ?>/admin/reports.php" class="<?= $curAdminPage === 'reports.php' ? 'active' : '' ?>"><span class="nav-lbl"><?= mz_icon('chart', 15) ?> <span class="nav-text">Reports & BI</span></span></a>
 
       <div class="nav-group-lbl">Content & System</div>
