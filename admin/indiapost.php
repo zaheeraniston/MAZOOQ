@@ -48,6 +48,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $client->saveSetting('indiapost_sender_pincode', trim((string)$_POST['office_pin']));
         $client->saveSetting('indiapost_sender_office_id', trim((string)$_POST['office_id']));
         $client->saveSetting('indiapost_sender_office_name', trim((string)$_POST['office_name']));
+        if (!empty($_POST['office_city'])) $client->saveSetting('indiapost_sender_city', trim((string)$_POST['office_city']));
+        if (!empty($_POST['office_state'])) $client->saveSetting('indiapost_sender_state', trim((string)$_POST['office_state']));
         set_flash('success', 'Origin Post Office set to ' . trim((string)$_POST['office_name']) . ' (' . trim((string)$_POST['office_id']) . ').');
         redirect(BASE_URL . '/admin/indiapost.php');
     }
@@ -237,6 +239,8 @@ $tokenActive = $client->setting('indiapost_access_token', '') !== '' && $tokenEx
                   <input type="hidden" name="office_pin" value="<?= e((string)($off['pincode'] ?? '')) ?>">
                   <input type="hidden" name="office_id" value="<?= e((string)($off['office_id'] ?? '')) ?>">
                   <input type="hidden" name="office_name" value="<?= e((string)($off['office_name'] ?? '')) ?>">
+                  <input type="hidden" name="office_city" value="<?= e((string)($off['city_name'] ?? '')) ?>">
+                  <input type="hidden" name="office_state" value="<?= e((string)($off['state_name'] ?? '')) ?>">
                   <button type="submit" class="btn btn-outline btn-sm">Set Origin</button>
                 </form>
               <?php else: ?>

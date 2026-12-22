@@ -279,7 +279,7 @@ INSERT INTO `settings` (`setting_key`, `setting_value`) VALUES
 ('store_name', 'MAZOOQ Tea'),
 ('store_tagline', 'Taste the smile.'),
 ('store_email', 'support@mazooqtea.com'),
-('store_phone', '+91 98640 11223'),
+('store_phone', '+91 6001270175'),
 ('store_address', 'Tea Estate Plaza, GS Road, Guwahati, Assam - 781005'),
 ('store_state', 'Assam'),
 ('store_gstin', '18AABCM4921K1Z5'),
